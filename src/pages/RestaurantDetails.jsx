@@ -29,14 +29,20 @@ function RestaurantDetails() {
     const isAvailable = availableMeals > 0 && restaurant.donationStatus !== "Claimed";
 
     const handleClaimSubmit = (e) => {
-        e.preventDefault();
-        const success = claimMeals(restaurant.id, claimCount);
-        if (success) {
-            setIsClaimModalOpen(false);
-            setClaimCount(1);
-            setClaimantName("");
-        }
-    };
+    e.preventDefault();
+
+    const success = claimMeals(
+        restaurant.id,
+        claimCount,
+        claimantName
+    );
+
+    if (success) {
+        setIsClaimModalOpen(false);
+        setClaimCount(1);
+        setClaimantName("");
+    }
+};
 
     const handleDelete = () => {
         if (window.confirm("Are you sure you want to remove this donation listing?")) {

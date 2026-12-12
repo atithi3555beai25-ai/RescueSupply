@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-
+import NGODashboard from "./pages/NGODashboard";
 import Home from "./pages/Home";
 import Restaurants from "./pages/Restaurants";
 import RestaurantDetails from "./pages/RestaurantDetails";
@@ -42,7 +42,7 @@ function App() {
                     element={<Login />}
                 />
                 <Route path="/contact" element={<Contact />} />
-
+                <Route path="/ngo-dashboard" element={<NGODashboard />}/>
                 <Route
                     path="*"
                     element={<NotFound />}

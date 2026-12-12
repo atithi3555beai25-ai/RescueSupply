@@ -31,6 +31,7 @@ function Navbar() {
                         Home
                     </Link>
 
+
                     <Link
                         to="/restaurants"
                         className={`nav-item ${
@@ -45,6 +46,7 @@ function Navbar() {
 >
     Contact
 </Link>
+
                     <Link
                         to="/add-donation"
                         className="donate-link"
@@ -53,6 +55,16 @@ function Navbar() {
                         Donate Food
                     </Link>
                    
+                   <Link
+    to="/ngo-dashboard"
+    className={`nav-item ${
+        location.pathname === "/ngo-dashboard"
+            ? "active"
+            : ""
+    }`}
+>
+    🏢 NGO Dashboard
+</Link>
                     <Link
                         to="/login"
                         className={`login-link ${
