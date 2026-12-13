@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { useDonations } from "../context/DonationContext";
+import { DEFAULT_RESTAURANT_IMAGE, handleRestaurantImageError } from "../data/Restaurant";
 
 function RestaurantDetails() {
     const { id } = useParams();
@@ -85,11 +86,9 @@ function RestaurantDetails() {
                 {/* Restaurant Image */}
                 <div className="details-image">
                     <img
-                        src={
-                            restaurant.image ||
-                            "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80"
-                        }
+                        src={restaurant.image || DEFAULT_RESTAURANT_IMAGE}
                         alt={restaurant.name}
+                        onError={handleRestaurantImageError}
                     />
                 </div>
 

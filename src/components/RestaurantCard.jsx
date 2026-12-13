@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleFavorite } from "../redux/favoritesSlice";
+import { DEFAULT_RESTAURANT_IMAGE, handleRestaurantImageError } from "../data/Restaurant";
 
 function RestaurantCard({ restaurant }) {
 
@@ -26,7 +27,11 @@ function RestaurantCard({ restaurant }) {
         <div className={`card ${isClaimed ? "card-claimed" : ""}`}>
 
             <div className="food-icon">
-                <img src={restaurant.image} alt={restaurant.food} />
+                <img
+                    src={restaurant.image || DEFAULT_RESTAURANT_IMAGE}
+                    alt={restaurant.food}
+                    onError={handleRestaurantImageError}
+                />
             </div>
 
             {/* Favourite Button */}
