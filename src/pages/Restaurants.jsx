@@ -3,7 +3,7 @@ import RestaurantCard from "../components/RestaurantCard";
 import { useDonations } from "../context/DonationContext";
 
 function Restaurants() {
-    const { donations, loading } = useDonations();
+    const { donations, loading, error, retryFetch } = useDonations();
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("all");
     const [sortBy, setSortBy] = useState("default");
@@ -101,10 +101,22 @@ function Restaurants() {
                 </div>
             </div>
 
-            {/* Async Loading State (Lectures 49-54) */}
+            {/* Async Loading, Error, Empty, and Success States */}
             {loading ? (
                 <div className="loading-state">
+                    <div className="loading-spinner" aria-hidden="true"></div>
                     <p>Loading available food donations...</p>
+                </div>
+            ) : error ? (
+                <div className="error-state-box" role="alert">
+                    <p>⚠️ {error}</p>
+                    <button
+                        type="button"
+                        className="retry-btn"
+                        onClick={retryFetch}
+                    >
+                        Try Again
+                    </button>
                 </div>
             ) : (
                 <div className="restaurant-grid">
