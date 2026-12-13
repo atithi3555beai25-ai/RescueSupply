@@ -4,7 +4,7 @@ import { useDonations } from "../context/DonationContext";
 
 function NGODashboard() {
 
-    const { donations, claims } = useDonations();
+    const { donations, claims, loading, error, retryFetch } = useDonations();
 
     const [ngoName, setNgoName] = useState(
         localStorage.getItem("ngoName") || ""
@@ -172,7 +172,20 @@ function NGODashboard() {
 
                     <div className="ngo-donation-grid">
 
-                        {availableDonations.length === 0 ? (
+                        {loading ? (
+
+                            <p>Loading available donations...</p>
+
+                        ) : error ? (
+
+                            <div className="error-state-box" role="alert">
+                                <p>⚠️ {error}</p>
+                                <button type="button" className="retry-btn" onClick={retryFetch}>
+                                    Try Again
+                                </button>
+                            </div>
+
+                        ) : availableDonations.length === 0 ? (
 
                             <p>No available donations currently.</p>
 

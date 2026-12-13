@@ -1,62 +1,93 @@
 /* eslint-disable react-refresh/only-export-components */
 
-import { createContext, useContext, useState } from "react";
-import initialRestaurants from "../data/Restaurant";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+    createDonation,
+    fetchDonations,
+    removeDonation,
+    updateDonationMeals
+} from "../services/donationApi";
 
 const DonationContext = createContext();
 
-const loadInitialDonations = () => {
-    try {
-        const savedCustomDonations = JSON.parse(
-            localStorage.getItem("donations") || "[]"
-        );
-
-        const normalizedDefaults = initialRestaurants.map((item) => ({
-            ...item,
-            category: item.category || "prepared-meals",
-            donationStatus: item.donationStatus || "Available"
-        }));
-
-        return [...savedCustomDonations, ...normalizedDefaults];
-
-    } catch (error) {
-        console.error("Error loading donations:", error);
-        return initialRestaurants;
-    }
-};
-
 const loadClaims = () => {
     try {
-        return JSON.parse(
-            localStorage.getItem("ngoClaims") || "[]"
-        );
+        return JSON.parse(localStorage.getItem("ngoClaims") || "[]");
     } catch {
         return [];
     }
 };
 
 export const DonationProvider = ({ children }) => {
-
-    const [donations, setDonations] = useState(loadInitialDonations);
+    const [donations, setDonations] = useState([]);
     const [claims, setClaims] = useState(loadClaims);
-
-    const [loading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [toast, setToast] = useState(null);
+    const toastTimerRef = useRef(null);
 
-    const showToast = (message, type = "success") => {
+    const showToast = useCallback((message, type = "success") => {
+        if (toastTimerRef.current) {
+            clearTimeout(toastTimerRef.current);
+        }
 
         setToast({ message, type });
 
-        setTimeout(() => {
+        toastTimerRef.current = setTimeout(() => {
             setToast(null);
         }, 3500);
-    };
+    }, []);
 
-    // ADD DONATION
+    // Called by the "Try Again" button
+    const retryFetch = useCallback(async () => {
+        setLoading(true);
+        setError(null);
 
-    const addDonation = (donationData) => {
+        try {
+            const data = await fetchDonations();
+            setDonations(data);
+        } catch (err) {
+            console.error("Error fetching donations:", err);
+            setError(err.message || "Unable to load food donations. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
-        const newDonation = {
+    // Fetch donations from REST API on initial mount
+    useEffect(() => {
+        let isMounted = true;
+
+        fetchDonations()
+            .then((data) => {
+                if (isMounted) {
+                    setDonations(data);
+                    setError(null);
+                }
+            })
+            .catch((err) => {
+                console.error("Error fetching donations:", err);
+                if (isMounted) {
+                    setError(err.message || "Unable to load food donations. Please try again.");
+                }
+            })
+            .finally(() => {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            });
+
+        return () => {
+            isMounted = false;
+            if (toastTimerRef.current) {
+                clearTimeout(toastTimerRef.current);
+            }
+        };
+    }, []);
+
+    // ADD DONATION (REST POST)
+    const addDonation = useCallback(async (donationData) => {
+        const payload = {
             id: Date.now(),
             donationStatus: "Available",
             createdAt: new Date().toISOString(),
@@ -64,43 +95,27 @@ export const DonationProvider = ({ children }) => {
             meals: Number(donationData.meals) || 0
         };
 
-        setDonations((prev) => [newDonation, ...prev]);
-
         try {
-            const saved = JSON.parse(
-                localStorage.getItem("donations") || "[]"
-            );
-
-            saved.unshift(newDonation);
-
-            localStorage.setItem(
-                "donations",
-                JSON.stringify(saved)
-            );
-
-        } catch (error) {
-            console.error(error);
+            const created = await createDonation(payload);
+            setDonations((prev) => [created, ...prev]);
+            showToast("Food donation posted successfully!");
+            return created;
+        } catch (err) {
+            console.error("Error adding donation:", err);
+            showToast("Failed to post donation. Please try again.", "error");
+            return null;
         }
+    }, [showToast]);
 
-        showToast("Food donation posted successfully!");
+    // GET DONATION BY ID
+    const getDonationById = useCallback(
+        (id) => donations.find((item) => String(item.id) === String(id)),
+        [donations]
+    );
 
-        return newDonation;
-    };
-
-    // GET DONATION
-
-    const getDonationById = (id) => {
-
-        return donations.find(
-            (item) => String(item.id) === String(id)
-        );
-    };
-
-    // NGO CLAIM FUNCTIONALITY
-
-    const claimMeals = (id, countToClaim, ngoName) => {
-
-        const target = getDonationById(id);
+    // NGO CLAIM FUNCTIONALITY (REST PATCH)
+    const claimMeals = useCallback(async (id, countToClaim, ngoName) => {
+        const target = donations.find((item) => String(item.id) === String(id));
 
         if (!target) {
             showToast("Donation not found.", "error");
@@ -122,118 +137,70 @@ export const DonationProvider = ({ children }) => {
         const availableMeals = Number(target.meals);
 
         if (count > availableMeals) {
-            showToast(
-                `Only ${availableMeals} meals available.`,
-                "error"
-            );
+            showToast(`Only ${availableMeals} meals available.`, "error");
             return false;
         }
 
-        const newClaim = {
-            claimId: Date.now(),
-            donationId: target.id,
-            donationName: target.name,
-            food: target.food,
-            ngoName: ngoName.trim(),
-            mealsClaimed: count,
-            claimDate: new Date().toISOString(),
-            status: "Claimed"
-        };
-
-        // SAVE CLAIM
-
-        const updatedClaims = [...claims, newClaim];
-
-        setClaims(updatedClaims);
-
-        localStorage.setItem(
-            "ngoClaims",
-            JSON.stringify(updatedClaims)
-        );
-
-        // UPDATE AVAILABLE MEALS
-
         const remainingMeals = availableMeals - count;
+        const nextStatus = remainingMeals === 0 ? "Claimed" : "Available";
 
-        const updatedDonations = donations.map((item) =>
-            String(item.id) === String(id)
-                ? {
-                    ...item,
-                    meals: remainingMeals,
-                    donationStatus:
-                        remainingMeals === 0
-                            ? "Claimed"
-                            : "Available"
-                }
-                : item
-        );
+        try {
+            await updateDonationMeals(id, remainingMeals, nextStatus);
 
-        setDonations(updatedDonations);
+            const newClaim = {
+                claimId: Date.now(),
+                donationId: target.id,
+                donationName: target.name,
+                food: target.food,
+                ngoName: ngoName.trim(),
+                mealsClaimed: count,
+                claimDate: new Date().toISOString(),
+                status: "Claimed"
+            };
 
-        // UPDATE CUSTOM DONATIONS
+            const updatedClaims = [...claims, newClaim];
+            setClaims(updatedClaims);
+            localStorage.setItem("ngoClaims", JSON.stringify(updatedClaims));
 
-        const savedDonations = JSON.parse(
-            localStorage.getItem("donations") || "[]"
-        );
+            setDonations((prev) =>
+                prev.map((item) =>
+                    String(item.id) === String(id)
+                        ? { ...item, meals: remainingMeals, donationStatus: nextStatus }
+                        : item
+                )
+            );
 
-        const updatedCustomDonations = savedDonations.map((item) =>
-            String(item.id) === String(id)
-                ? {
-                    ...item,
-                    meals: remainingMeals,
-                    donationStatus:
-                        remainingMeals === 0
-                            ? "Claimed"
-                            : "Available"
-                }
-                : item
-        );
+            showToast(`${count} meals successfully claimed by ${ngoName.trim()}!`);
+            return true;
+        } catch (err) {
+            console.error("Error claiming meals:", err);
+            showToast("Failed to claim meals. Please try again.", "error");
+            return false;
+        }
+    }, [donations, claims, showToast]);
 
-        localStorage.setItem(
-            "donations",
-            JSON.stringify(updatedCustomDonations)
-        );
-
-        showToast(
-            `${count} meals successfully claimed by ${ngoName}!`
-        );
-
-        return true;
-    };
-
-    // DELETE DONATION
-
-    const deleteDonation = (id) => {
-
-        setDonations((prev) =>
-            prev.filter(
-                (item) => String(item.id) !== String(id)
-            )
-        );
-
-        const saved = JSON.parse(
-            localStorage.getItem("donations") || "[]"
-        );
-
-        const updated = saved.filter(
-            (item) => String(item.id) !== String(id)
-        );
-
-        localStorage.setItem(
-            "donations",
-            JSON.stringify(updated)
-        );
-
-        showToast("Donation removed.", "info");
-    };
+    // DELETE DONATION (REST DELETE)
+    const deleteDonation = useCallback(async (id) => {
+        try {
+            await removeDonation(id);
+            setDonations((prev) => prev.filter((item) => String(item.id) !== String(id)));
+            showToast("Donation removed.", "info");
+            return true;
+        } catch (err) {
+            console.error("Error deleting donation:", err);
+            showToast("Failed to remove donation. Please try again.", "error");
+            return false;
+        }
+    }, [showToast]);
 
     return (
-
         <DonationContext.Provider
             value={{
                 donations,
                 claims,
                 loading,
+                error,
+                retryFetch,
                 toast,
                 showToast,
                 addDonation,
@@ -242,40 +209,25 @@ export const DonationProvider = ({ children }) => {
                 deleteDonation
             }}
         >
-
             {children}
 
             {toast && (
-                <div
-                    className={`toast-notification toast-${toast.type}`}
-                    role="status"
-                >
+                <div className={`toast-notification toast-${toast.type}`} role="status">
                     <span className="toast-icon">
-                        {toast.type === "success"
-                            ? "✓"
-                            : toast.type === "error"
-                                ? "⚠"
-                                : "ℹ"}
+                        {toast.type === "success" ? "✓" : toast.type === "error" ? "⚠" : "ℹ"}
                     </span>
-
-                    <p className="toast-message">
-                        {toast.message}
-                    </p>
+                    <p className="toast-message">{toast.message}</p>
                 </div>
             )}
-
         </DonationContext.Provider>
     );
 };
 
 export const useDonations = () => {
-
     const context = useContext(DonationContext);
 
     if (!context) {
-        throw new Error(
-            "useDonations must be used within DonationProvider"
-        );
+        throw new Error("useDonations must be used within DonationProvider");
     }
 
     return context;

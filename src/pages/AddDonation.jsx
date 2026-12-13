@@ -62,7 +62,7 @@ function AddDonation() {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
 
         if (!validateForm()) {
@@ -85,22 +85,28 @@ function AddDonation() {
             return;
         }
 
-        // Add donation via global Context API
-        addDonation({
-            name: selectedRestaurant.name,
-            city: selectedRestaurant.city,
-            address: selectedRestaurant.address,
-            lat: selectedRestaurant.lat,
-            lng: selectedRestaurant.lng,
-            image: selectedRestaurant.image,
-            meals: parseInt(form.quantity, 10),
-            food: form.foodName.trim(),
-            category: form.foodCategory,
-            description: selectedRestaurant.description,
-            pickupLocation: selectedRestaurant.address
-        });
+        try {
+            // Add donation via global Context API (REST POST)
+            const created = await addDonation({
+                name: selectedRestaurant.name,
+                city: selectedRestaurant.city,
+                address: selectedRestaurant.address,
+                lat: selectedRestaurant.lat,
+                lng: selectedRestaurant.lng,
+                image: selectedRestaurant.image,
+                meals: parseInt(form.quantity, 10),
+                food: form.foodName.trim(),
+                category: form.foodCategory,
+                description: selectedRestaurant.description,
+                pickupLocation: selectedRestaurant.address
+            });
 
-        navigate("/restaurants");
+            if (created) {
+                navigate("/restaurants");
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (

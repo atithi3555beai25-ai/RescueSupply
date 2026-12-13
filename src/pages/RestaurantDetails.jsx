@@ -5,13 +5,37 @@ import { useDonations } from "../context/DonationContext";
 function RestaurantDetails() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { getDonationById, claimMeals, deleteDonation } = useDonations();
+    const { getDonationById, claimMeals, deleteDonation, loading, error, retryFetch } = useDonations();
 
     const [isClaimModalOpen, setIsClaimModalOpen] = useState(false);
     const [claimCount, setClaimCount] = useState(1);
     const [claimantName, setClaimantName] = useState("");
 
     const restaurant = getDonationById(id);
+
+    if (loading) {
+        return (
+            <main className="page">
+                <div className="loading-state">
+                    <div className="loading-spinner" aria-hidden="true"></div>
+                    <p>Loading donation details...</p>
+                </div>
+            </main>
+        );
+    }
+
+    if (error) {
+        return (
+            <main className="page">
+                <div className="error-state-box" role="alert">
+                    <p>⚠️ {error}</p>
+                    <button type="button" className="retry-btn" onClick={retryFetch}>
+                        Try Again
+                    </button>
+                </div>
+            </main>
+        );
+    }
 
     if (!restaurant) {
         return (
@@ -28,26 +52,28 @@ function RestaurantDetails() {
     const availableMeals = Number(restaurant.meals) || 0;
     const isAvailable = availableMeals > 0 && restaurant.donationStatus !== "Claimed";
 
-    const handleClaimSubmit = (e) => {
-    e.preventDefault();
+    const handleClaimSubmit = async (e) => {
+        e.preventDefault();
 
-    const success = claimMeals(
-        restaurant.id,
-        claimCount,
-        claimantName
-    );
+        const success = await claimMeals(
+            restaurant.id,
+            claimCount,
+            claimantName
+        );
 
-    if (success) {
-        setIsClaimModalOpen(false);
-        setClaimCount(1);
-        setClaimantName("");
-    }
-};
+        if (success) {
+            setIsClaimModalOpen(false);
+            setClaimCount(1);
+            setClaimantName("");
+        }
+    };
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         if (window.confirm("Are you sure you want to remove this donation listing?")) {
-            deleteDonation(restaurant.id);
-            navigate("/restaurants");
+            const removed = await deleteDonation(restaurant.id);
+            if (removed) {
+                navigate("/restaurants");
+            }
         }
     };
 
