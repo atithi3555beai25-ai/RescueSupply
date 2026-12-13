@@ -85,6 +85,13 @@ function Navbar() {
                         </Link>
                     )}
 
+                    <Link
+    to="/favorites"
+    className={`nav-item ${location.pathname === "/favorites" ? "active" : ""}`}
+>
+    ❤️ Favourites
+</Link>
+
                     {/* NGO Links */}
 
                     {user?.role === "ngo" && (
