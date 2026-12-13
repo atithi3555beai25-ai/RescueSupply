@@ -1,7 +1,28 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 function Navbar() {
     const location = useLocation();
+    const navigate = useNavigate();
+
+    // Get logged-in user
+    const storedUser = localStorage.getItem("rescueSupplyUser");
+
+    let user = null;
+
+    try {
+        user = storedUser ? JSON.parse(storedUser) : null;
+    } catch {
+        localStorage.removeItem("rescueSupplyUser");
+    }
+
+   
+    // Logout function
+    const handleLogout = () => {
+        localStorage.removeItem("rescueSupplyUser");
+        localStorage.removeItem("isLoggedIn");
+
+        navigate("/");
+    };
 
     return (
         <nav className="navbar">
@@ -22,6 +43,8 @@ function Navbar() {
                 {/* Navigation */}
                 <div className="nav-links">
 
+                    {/* Public Links */}
+
                     <Link
                         to="/"
                         className={`nav-item ${
@@ -31,7 +54,6 @@ function Navbar() {
                         Home
                     </Link>
 
-
                     <Link
                         to="/restaurants"
                         className={`nav-item ${
@@ -40,40 +62,74 @@ function Navbar() {
                     >
                         🍽️ Donations
                     </Link>
-                     <Link
-    to="/contact"
-    className="contact-link"
->
-    Contact
-</Link>
 
                     <Link
-                        to="/add-donation"
-                        className="donate-link"
+                        to="/contact"
+                        className="contact-link"
                     >
-                        <span>＋</span>
-                        Donate Food
+                        Contact
                     </Link>
-                   
-                   <Link
-    to="/ngo-dashboard"
-    className={`nav-item ${
-        location.pathname === "/ngo-dashboard"
-            ? "active"
-            : ""
-    }`}
->
-    🏢 NGO Dashboard
-</Link>
-                    <Link
-                        to="/login"
-                        className={`login-link ${
-                            location.pathname === "/login" ? "login-active" : ""
-                        }`}
-                    >
-                        👤 Login
-                    </Link>
+
+
+                    {/* Donor Links */}
+
+                    {/* Restaurant Links */}
+
+                    {user?.role === "donor" && (
+                        <Link
+                            to="/add-donation"
+                            className="donate-link"
+                        >
+                            <span>＋</span>
+                            Donate Food
+                        </Link>
+                    )}
+
+                    {/* NGO Links */}
+
+                    {user?.role === "ngo" && (
+                        <Link
+                            to="/ngo-dashboard"
+                            className={`nav-item ${
+                                location.pathname === "/ngo-dashboard"
+                                    ? "active"
+                                    : ""
+                            }`}
+                        >
+                            🏢 NGO Dashboard
+                        </Link>
+                    )}
+
+
                     
+
+                    {/* Logged Out */}
+
+                    {!user && (
+                        <Link
+                            to="/login"
+                            className={`login-link ${
+                                location.pathname === "/login"
+                                    ? "login-active"
+                                    : ""
+                            }`}
+                        >
+                            👤 Login
+                        </Link>
+                    )}
+
+
+                    {/* Logged In */}
+
+                    {user && (
+                        <button
+                            onClick={handleLogout}
+                            className="login-link"
+                        >
+                            Logout
+                        </button>
+                    )}
+
                 </div>
             </div>
         </nav>
