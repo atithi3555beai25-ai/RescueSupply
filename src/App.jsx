@@ -10,7 +10,7 @@ import AddDonation from "./pages/AddDonation";
 import NotFound from "./pages/NotFound";
 import Login from "./Login";
 import Contact from "./pages/Contact";
-
+import ProtectedRoute from "./routes/ProtectedRoute";
 import { DonationProvider } from "./context/DonationContext";
 import "./App.css";
 
@@ -32,17 +32,21 @@ function App() {
                     element={<RestaurantDetails />}
                 />
 
-                <Route
-                    path="/add-donation"
-                    element={<AddDonation />}
-                />
+                <Route path="/add-donation" element={
+                    <ProtectedRoute allowedRoles={["donor"]}>
+                        <AddDonation />
+                    </ProtectedRoute>
+                }/>
 
                 <Route
                     path="/login"
                     element={<Login />}
                 />
                 <Route path="/contact" element={<Contact />} />
-                <Route path="/ngo-dashboard" element={<NGODashboard />}/>
+                <Route path="/ngo-dashboard" element={
+                    <ProtectedRoute allowedRoles={["ngo"]}>
+                        <NGODashboard />
+                    </ProtectedRoute>}/>
                 <Route
                     path="*"
                     element={<NotFound />}
