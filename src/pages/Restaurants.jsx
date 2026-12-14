@@ -1,10 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import RestaurantCard from "../components/RestaurantCard";
 import restaurants from "../data/Restaurant";
 
 function Restaurants() {
 
     const [search, setSearch] = useState("");
+    const searchInputRef = useRef(null);
+
+    const handleSearchFocus = () => {
+        searchInputRef.current?.focus();
+    };
+
     const savedDonations = JSON.parse(
         localStorage.getItem("donations") || "[]"
     );
@@ -28,13 +34,18 @@ function Restaurants() {
             <div className="search-box">
 
                 <input
+                    ref={searchInputRef}
                     type="text"
                     placeholder="Search restaurant or city..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
 
-                <button className="search-btn">
+                <button
+                    type="button"
+                    className="search-btn"
+                    onClick={handleSearchFocus}
+                >
                     🔍 Search
                 </button>
 

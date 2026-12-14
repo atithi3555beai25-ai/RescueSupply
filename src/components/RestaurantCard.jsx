@@ -1,3 +1,4 @@
+import React from "react";
 import { Link } from "react-router-dom";
 
 function RestaurantCard({ restaurant }) {
@@ -28,4 +29,4 @@ function RestaurantCard({ restaurant }) {
     );
 }
 
-export default RestaurantCard;
+export default React.memo(RestaurantCard);
