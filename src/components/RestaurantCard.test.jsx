@@ -2,7 +2,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import RestaurantCard from "./RestaurantCard";
-
+import { Provider } from "react-redux";
+import { store } from "../redux/store";
 describe("RestaurantCard", () => {
     afterEach(() => {
         cleanup();
@@ -20,10 +21,12 @@ describe("RestaurantCard", () => {
         };
 
         render(
-            <MemoryRouter>
-                <RestaurantCard restaurant={restaurant} />
-            </MemoryRouter>
-        );
+    <Provider store={store}>
+        <MemoryRouter>
+            <RestaurantCard restaurant={restaurant} />
+        </MemoryRouter>
+    </Provider>
+);
 
         expect(screen.getByText("Green Leaf Restaurant")).toBeInTheDocument();
         expect(screen.getByText("25 meals available")).toBeInTheDocument();
@@ -42,10 +45,12 @@ describe("RestaurantCard", () => {
         };
 
         render(
-            <MemoryRouter>
-                <RestaurantCard restaurant={restaurant} />
-            </MemoryRouter>
-        );
+    <Provider store={store}>
+        <MemoryRouter>
+            <RestaurantCard restaurant={restaurant} />
+        </MemoryRouter>
+    </Provider>
+);
 
         expect(screen.getByText("✓ All meals claimed")).toBeInTheDocument();
     });

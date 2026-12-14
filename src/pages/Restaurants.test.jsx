@@ -3,14 +3,17 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DonationProvider } from "../context/DonationContext";
 import Restaurants from "./Restaurants";
-
+import { Provider } from "react-redux";
+import { store } from "../redux/store";
 const renderRestaurants = () =>
     render(
-        <MemoryRouter>
-            <DonationProvider>
-                <Restaurants />
-            </DonationProvider>
-        </MemoryRouter>
+        <Provider store={store}>
+            <MemoryRouter>
+                <DonationProvider>
+                    <Restaurants />
+                </DonationProvider>
+            </MemoryRouter>
+        </Provider>
     );
 
 describe("Restaurants page async REST workflow", () => {
