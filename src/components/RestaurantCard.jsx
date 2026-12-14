@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleFavorite } from "../redux/favoritesSlice";
@@ -68,4 +67,4 @@ function RestaurantCard({ restaurant }) {
     );
 }
 
-export default React.memo(RestaurantCard);
+export default RestaurantCard;
