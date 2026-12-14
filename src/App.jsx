@@ -1,22 +1,20 @@
+import React from "react";
 import { Routes, Route } from "react-router-dom";
 
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-
-import Home from "./pages/Home";
-import Restaurants from "./pages/Restaurants";
-import RestaurantDetails from "./pages/RestaurantDetails";
-import AddDonation from "./pages/AddDonation";
-import NotFound from "./pages/NotFound";
+import MainLayout from "./layouts/MainLayout";
 
 import "./App.css";
 
+const Home = React.lazy(() => import("./pages/Home"));
+const Restaurants = React.lazy(() => import("./pages/Restaurants"));
+const RestaurantDetails = React.lazy(() => import("./pages/RestaurantDetails"));
+const AddDonation = React.lazy(() => import("./pages/AddDonation"));
+const NotFound = React.lazy(() => import("./pages/NotFound"));
+
 function App() {
     return (
-        <>
-            <Navbar />
-
-            <Routes>
+        <Routes>
+            <Route element={<MainLayout />}>
                 <Route path="/" element={<Home />} />
 
                 <Route
@@ -38,10 +36,8 @@ function App() {
                     path="*"
                     element={<NotFound />}
                 />
-            </Routes>
-
-            <Footer />
-        </>
+            </Route>
+        </Routes>
     );
 }
 
