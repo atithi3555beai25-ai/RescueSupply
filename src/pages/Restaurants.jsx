@@ -1,12 +1,29 @@
+<<<<<<< HEAD
+import { useRef, useState } from "react";
+=======
 import { useState, useMemo } from "react";
+>>>>>>> origin/main
 import RestaurantCard from "../components/RestaurantCard";
 import { useDonations } from "../context/DonationContext";
 
 function Restaurants() {
     const { donations, loading, error, retryFetch } = useDonations();
     const [search, setSearch] = useState("");
+<<<<<<< HEAD
+    const searchInputRef = useRef(null);
+
+    const handleSearchFocus = () => {
+        searchInputRef.current?.focus();
+    };
+
+    const savedDonations = JSON.parse(
+        localStorage.getItem("donations") || "[]"
+    );
+    const allDonations = [...restaurants, ...savedDonations];
+=======
     const [category, setCategory] = useState("all");
     const [sortBy, setSortBy] = useState("default");
+>>>>>>> origin/main
 
     const categories = [
         { id: "all", label: "All Items" },
@@ -57,13 +74,22 @@ function Restaurants() {
             {/* Search Box */}
             <div className="search-box">
                 <input
+                    ref={searchInputRef}
                     type="text"
                     placeholder="Search by restaurant, food, or city..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
 
+<<<<<<< HEAD
+                <button
+                    type="button"
+                    className="search-btn"
+                    onClick={handleSearchFocus}
+                >
+=======
                 <button className="search-btn" type="button">
+>>>>>>> origin/main
                     🔍 Search
                 </button>
             </div>
