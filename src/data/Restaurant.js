@@ -87,7 +87,7 @@ const restaurants = [
         address: "Patiala Road, Rajpura",
         lat: 30.4770,
         lng: 76.6010,
-        image:"https://tse4.mm.bing.net/th/id/OIP.t1-gLkCV6oaTq65w6jJpZQHaE8?r=0&pid=Api&P=0&h=180"
+        image:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Punjabi_Thali.JPG/960px-Punjabi_Thali.JPG"
     },
 
     {
@@ -129,5 +129,20 @@ const restaurants = [
         image:"https://tse4.mm.bing.net/th/id/OIP.J0bEsVp-xUQ8WXKYOeEukAHaE7?r=0&pid=Api&P=0&h=180"
     }
 ];
+
+export const DEFAULT_RESTAURANT_IMAGE =
+    "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80";
+
+/**
+ * Swap broken restaurant image URLs once to the default fallback image.
+ */
+export function handleRestaurantImageError(event) {
+    const img = event.currentTarget;
+    if (img.dataset.fallbackApplied) {
+        return;
+    }
+    img.dataset.fallbackApplied = "true";
+    img.src = DEFAULT_RESTAURANT_IMAGE;
+}
 
 export default restaurants;
