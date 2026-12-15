@@ -1,10 +1,12 @@
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 function Navbar() {
     const location = useLocation();
     const navigate = useNavigate();
 
-    // Get logged-in user
+    const [menuOpen, setMenuOpen] = useState(false);
+
     const storedUser = localStorage.getItem("rescueSupplyUser");
 
     let user = null;
@@ -15,14 +17,20 @@ function Navbar() {
         localStorage.removeItem("rescueSupplyUser");
     }
 
-   
-    // Logout function
+    // Close menu whenever the route changes
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [location.pathname]);
+
     const handleLogout = () => {
         localStorage.removeItem("rescueSupplyUser");
         localStorage.removeItem("isLoggedIn");
-
+        setMenuOpen(false);
         navigate("/");
     };
+
+    const isActive = (path) =>
+        location.pathname === path ? "active" : "";
 
     return (
         <nav className="navbar">
@@ -30,9 +38,7 @@ function Navbar() {
 
                 {/* Logo */}
                 <Link to="/" className="logo">
-                    <div className="logo-circle">
-                        🍴
-                    </div>
+                    <div className="logo-circle">🍴</div>
 
                     <div className="logo-name">
                         <span>Rescue</span>
@@ -40,95 +46,72 @@ function Navbar() {
                     </div>
                 </Link>
 
-                {/* Navigation */}
-                <div className="nav-links">
+                {/* Hamburger Button */}
+                <button
+                    className={`navbar-toggle ${menuOpen ? "open" : ""}`}
+                    onClick={() => setMenuOpen(!menuOpen)}
+                    aria-label="Toggle navigation menu"
+                    aria-expanded={menuOpen}
+                    aria-controls="navbar-links"
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
 
-                    {/* Public Links */}
-
-                    <Link
-                        to="/"
-                        className={`nav-item ${
-                            location.pathname === "/" ? "active" : ""
-                        }`}
-                    >
+                {/* Navigation Links */}
+                <div
+                    id="navbar-links"
+                    className={`nav-links ${menuOpen ? "show-menu" : ""}`}
+                >
+                    <Link to="/" className={`nav-item ${isActive("/")}`}>
                         Home
                     </Link>
 
                     <Link
                         to="/restaurants"
-                        className={`nav-item ${
-                            location.pathname === "/restaurants" ? "active" : ""
-                        }`}
+                        className={`nav-item ${isActive("/restaurants")}`}
                     >
                         🍽️ Donations
                     </Link>
 
-                    <Link
-                        to="/contact"
-                        className="contact-link"
-                    >
+                    <Link to="/contact" className="contact-link">
                         Contact
                     </Link>
 
-
-                    {/* Donor Links */}
-
-                    {/* Restaurant Links */}
-
                     {user?.role === "donor" && (
-                        <Link
-                            to="/add-donation"
-                            className="donate-link"
-                        >
+                        <Link to="/add-donation" className="donate-link">
                             <span>＋</span>
                             Donate Food
                         </Link>
                     )}
 
-
                     <Link
-    to="/favorites"
-    className={`nav-item ${location.pathname === "/favorites" ? "active" : ""}`}
->
-    ❤️ Favourites
-</Link>
-
-
-                    {/* NGO Links */}
+                        to="/favorites"
+                        className={`nav-item ${isActive("/favorites")}`}
+                    >
+                        ❤️ Favourites
+                    </Link>
 
                     {user?.role === "ngo" && (
                         <Link
                             to="/ngo-dashboard"
-                            className={`nav-item ${
-                                location.pathname === "/ngo-dashboard"
-                                    ? "active"
-                                    : ""
-                            }`}
+                            className={`nav-item ${isActive("/ngo-dashboard")}`}
                         >
                             🏢 NGO Dashboard
                         </Link>
                     )}
 
-
-                    
-
-                    {/* Logged Out */}
-
                     {!user && (
                         <Link
                             to="/login"
                             className={`login-link ${
-                                location.pathname === "/login"
-                                    ? "login-active"
-                                    : ""
+                                isActive("/login") ? "login-active" : ""
                             }`}
                         >
                             👤 Login
                         </Link>
                     )}
-
-
-                    {/* Logged In */}
 
                     {user && (
                         <button
@@ -138,7 +121,6 @@ function Navbar() {
                             Logout
                         </button>
                     )}
-
                 </div>
             </div>
         </nav>

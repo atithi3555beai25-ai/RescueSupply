@@ -4,6 +4,7 @@ const initialState = {
     favorites: JSON.parse(localStorage.getItem("favorites")) || []
 };
 
+
 const favoritesSlice = createSlice({
     name: "favorites",
 

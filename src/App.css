@@ -4267,3 +4267,175 @@ select {
 .favorite-btn:hover {
     transform: scale(1.2);
 }
+/* NAVBAR RESPONSIVE LAYOUT */
+
+.navbar {
+    width: 100%;
+    position: relative;
+    z-index: 1000;
+}
+
+.navbar-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 4%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+/* LOGO */
+
+.logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+/* DESKTOP NAVIGATION */
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    flex-wrap: nowrap;
+}
+
+.nav-links a,
+.nav-links button {
+    white-space: nowrap;
+}
+
+/* HAMBURGER BUTTON */
+
+.navbar-toggle {
+    display: none;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 8px;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.navbar-toggle span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
+    transition: 0.3s ease;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 900px) {
+
+    .navbar-container {
+        flex-wrap: wrap;
+        padding: 12px 5%;
+    }
+
+    .navbar-toggle {
+        display: flex;
+        margin-left: auto;
+    }
+
+    .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 15px 0;
+    }
+
+    .nav-links.show-menu {
+        display: flex;
+    }
+
+    .nav-links a,
+    .nav-links button {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+
+}
+
+/* SMALL MOBILE SCREENS */
+
+@media (max-width: 480px) {
+
+    .navbar-container {
+        padding: 10px 4%;
+    }
+
+    .logo-circle {
+        font-size: 22px;
+    }
+
+    .logo-name {
+        font-size: 18px;
+    }
+
+    .nav-links {
+        gap: 5px;
+    }
+
+}
+/* Statistics Section */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    padding: 40px 8%;
+}
+
+.stat {
+    width: 100%;
+    min-width: 0;
+    padding: 25px 15px;
+    text-align: center;
+    border-radius: 16px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 30px 5%;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 25px 16px;
+    }
+
+    .stat {
+        padding: 20px 10px;
+    }
+
+    .stat h2 {
+        font-size: 22px;
+    }
+
+    .stat p {
+        font-size: 13px;
+    }
+
+    .stat span {
+        font-size: 24px;
+    }
+}
